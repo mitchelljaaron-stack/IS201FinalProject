@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liar's Dice - Pirate Edition</title>
+
+<style>
+.site-navigation {
+    padding: 15px;
+    background: #302016;
+    border-bottom: 2px solid #a77b38;
+}
+
+.site-navigation a {
+    display: inline-block;
+    color: #f5dfb0;
+    text-decoration: none;
+    margin: 8px 15px;
+    padding: 8px 15px;
+    border: 1px solid #a77b38;
+    border-radius: 5px;
+}
+
+.site-navigation a:hover {
+    background: #a77b38;
+    color: white;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Georgia, serif;
+    background: #21160f;
+    color: #f5dfb0;
+    text-align: center;
+}
+
+header {
+    padding: 20px;
+    background: #130d09;
+    border-bottom: 3px solid #a77b38;
+}
+
+h1 {
+    color: #d6a64d;
+    font-size: 38px;
+    margin: 5px;
+}
+
+.subtitle {
+    color: #c9b28c;
+    font-style: italic;
+}
+
+.game {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 20px;
+    background: #51351f;
+    border: 8px solid #28190f;
+    border-radius: 15px;
+    box-shadow: 0 0 25px black;
+}
+
+.players {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.player {
+    padding: 15px;
+    background: #302016;
+    border: 2px solid #a77b38;
+    border-radius: 10px;
+}
+
+.player.active {
+    border: 3px solid #f1c453;
+    background: #49301c;
+}
+
+.player h3 {
+    margin: 5px;
+    color: #e4b85e;
+}
+
+.dice {
+    font-size: 32px;
+    margin: 12px;
+    letter-spacing: 5px;
+}
+
+.count {
+    color: #d2c09e;
+}
+
+#yourDice {
+    font-size: 48px;
+    letter-spacing: 8px;
+    margin: 20px;
+}
+
+.controls {
+    margin-top: 25px;
+    padding: 20px;
+    background: #24160f;
+    border-radius: 10px;
+}
+
+select, button {
+    padding: 12px;
+    margin: 6px;
+    font-size: 16px;
+    font-family: Georgia, serif;
+    border-radius: 5px;
+}
+
+select {
+    background: #e8d4a5;
+}
+
+button {
+    cursor: pointer;
+    background: #a77b38;
+    color: white;
+    border: 2px solid #d5ad60;
+}
+
+button:hover {
+    background: #d09a43;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#message {
+    min-height: 55px;
+    padding: 15px;
+    color: #f5d17b;
+    font-size: 18px;
+}
+
+#history {
+    margin-top: 20px;
+    background: #21150f;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: left;
+    max-height: 160px;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 5px;
+    border-bottom: 1px solid #60452c;
+    font-size: 14px;
+}
+
+.hidden {
+    display: none;
+}
+
+@media(max-width: 600px) {
+    .players {
+        grid-template-columns: 1fr;
+    }
+    h1 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>☠ LIAR'S DICE ☠</h1>
+    <div class="subtitle">A Pirate's Game of Bluffing and Betrayal</div>
+</header>
+
+<nav class="site-navigation">
+    <a href="index.html">Professional Resume</a>
+    <a href="fromscratch.html">Classic vs. Modern Fantasy</a>
+    <a href="webapp.html">Liar's Dice Game</a>
+</nav>
+
+<div class="game">
+
+    <h2>THE CREW</h2>
+    <div class="players" id="players"></div>
+
+    <div class="controls">
+        <h2>Your Dice</h2>
+        <div id="yourDice"></div>
+        <p id="diceCount"></p>
+
+        <h3 id="turnTitle">Your Turn</h3>
+        <div id="message">The game is about to begin...</div>
+
+        <div id="bidControls">
+            <h3>Place Your Bid</h3>
+
+            <label>Number of Dice:</label>
+            <select id="quantity"></select>
+
+            <label>Dice Face:</label>
+            <select id="face">
+                <option value="1">⚀ One</option>
+                <option value="2">⚁ Two</option>
+                <option value="3">⚂ Three</option>
+                <option value="4">⚃ Four</option>
+                <option value="5">⚄ Five</option>
+                <option value="6">⚅ Six</option>
+            </select>
+
+            <br>
+
+            <button onclick="placeBid()">Make Bid</button>
+            <button onclick="callLiar()">Call Liar!</button>
+        </div>
+
+        <button id="nextRound" class="hidden"
+            onclick="startRound()">Next Round</button>
+
+        <button onclick="restartGame()">Restart Game</button>
+    </div>
+
+    <h3>Game History</h3>
+    <div id="history"></div>
+
+</div>
+
+<script>
+const names = ["You", "Blackbeard", "Captain Vane", "Jack Sparrow"];
+
+const symbols = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+let players = [];
+let currentPlayer = 0;
+let bid = null;
+let gameOver = false;
+let roundOver = false;
+
+function restartGame() {
+    players = names.map((name, i) => ({
+        name,
+        dice: 5,
+        roll: [],
+        human: i === 0
+    }));
+
+    currentPlayer = 0;
+    bid = null;
+    gameOver = false;
+    roundOver = false;
+
+    document.getElementById("history").innerHTML = "";
+    log("A new game begins! All pirates have five dice.");
+
+    startRound();
+}
+
+function startRound() {
+    if (gameOver) return;
+
+    bid = null;
+    roundOver = false;
+
+    players.forEach(p => {
+        p.roll = [];
+
+        for (let i = 0; i < p.dice; i++) {
+            p.roll.push(Math.floor(Math.random() * 6) + 1);
+        }
+    });
+
+    currentPlayer = 0;
+
+    updateDisplay();
+    setMessage("The dice have been rolled. Make your opening bid!");
+
+    document.getElementById("bidControls").classList.remove("hidden");
+    document.getElementById("nextRound").classList.add("hidden");
+
+    setTimeout(computerTurn, 1000);
+}
+
+function updateDisplay() {
+    const container = document.getElementById("players");
+    container.innerHTML = "";
+
+    players.forEach((p, i) => {
+        const div = document.createElement("div");
+
+        div.className = "player" +
+            (i === currentPlayer && !roundOver ? " active" : "");
+
+        div.innerHTML = `
+            <h3>${p.name}</h3>
+            <div class="dice">
+                ${p.human
+                    ? p.roll.map(d => symbols[d]).join(" ")
+                    : "🎲 ".repeat(p.dice)}
+            </div>
+            <div class="count">
+                ${p.dice} dice remaining
+            </div>
+        `;
+
+        container.appendChild(div);
+    });
+
+    document.getElementById("yourDice").innerText =
+        players[0].roll.map(d => symbols[d]).join(" ");
+
+    document.getElementById("diceCount").innerText =
+        "You have " + players[0].dice + " dice remaining.";
+
+    document.getElementById("turnTitle").innerText =
+        players[currentPlayer].name + "'s Turn";
+
+    updateQuantity();
+}
+
+function updateQuantity() {
+    const select = document.getElementById("quantity");
+    const total = players.reduce((sum, p) => sum + p.dice, 0);
+
+    select.innerHTML = "";
+
+    for (let i = 1; i <= total; i++) {
+        const option = document.createElement("option");
+        option.value = i;
+        option.text = i;
+        select.appendChild(option);
+    }
+
+    if (bid) {
+        const min = bid.quantity + (bid.face === 6 ? 1 : 0);
+        const minQty = bid.face === 6 ? min : bid.quantity;
+
+        for (let i = 1; i <= total; i++) {
+            const option = select.options[i - 1];
+
+            if (!isHigherBid(i, 1)) {
+                option.disabled = true;
+            }
+        }
+    }
+}
+
+function isHigherBid(quantity, face) {
+    if (!bid) return true;
+
+    return quantity > bid.quantity ||
+        (quantity === bid.quantity && face > bid.face);
+}
+
+function placeBid() {
+    if (currentPlayer !== 0 || roundOver || gameOver) return;
+
+    const quantity = Number(document.getElementById("quantity").value);
+    const face = Number(document.getElementById("face").value);
+
+    if (!isHigherBid(quantity, face)) {
+        setMessage("Your bid must be higher than the previous bid!");
+        return;
+    }
+
+    bid = {
+        quantity,
+        face,
+        player: 0
+    };
+
+    log("You bid " + quantity + " " + face + "'s.");
+
+    nextPlayer();
+}
+
+function callLiar() {
+    if (!bid || currentPlayer !== 0 || roundOver) return;
+
+    resolveChallenge(0);
+}
+
+function nextPlayer() {
+    if (roundOver || gameOver) return;
+
+    currentPlayer = getNextActivePlayer(currentPlayer);
+
+    updateDisplay();
+
+    if (currentPlayer !== 0) {
+        setTimeout(computerTurn, 1200);
+    } else {
+        setMessage("Your turn! Raise the bid or call Liar!");
+    }
+}
+
+function getNextActivePlayer(index) {
+    let next = index;
+
+    do {
+        next = (next + 1) % players.length;
+    } while (players[next].dice === 0);
+
+    return next;
+}
+
+function computerTurn() {
+    if (gameOver || roundOver || currentPlayer === 0) return;
+
+    const player = players[currentPlayer];
+
+    const totalDice = players.reduce((sum, p) => sum + p.dice, 0);
+
+    // Simple pirate AI
+    if (!bid) {
+        const face = Math.floor(Math.random() * 6) + 1;
+        const quantity = Math.max(1, Math.ceil(totalDice / 6));
+
+        makeComputerBid(quantity, face);
+        return;
+    }
+
+    const chance = Math.random();
+
+    if (chance < 0.25) {
+        setMessage(player.name + " suspects you're bluffing!");
+        setTimeout(() => resolveChallenge(currentPlayer), 1000);
+        return;
+    }
+
+    let quantity = bid.quantity;
+    let face = bid.face;
+
+    if (face < 6 && Math.random() < 0.4) {
+        face++;
+    } else {
+        quantity++;
+    }
+
+    if (!isHigherBid(quantity, face) || quantity > totalDice) {
+        quantity = bid.quantity + 1;
+        face = bid.face;
+    }
+
+    if (quantity > totalDice) {
+        setTimeout(() => resolveChallenge(currentPlayer), 1000);
+        return;
+    }
+
+    makeComputerBid(quantity, face);
+}
+
+function makeComputerBid(quantity, face) {
+    const player = players[currentPlayer];
+
+    bid = {
+        quantity,
+        face,
+        player: currentPlayer
+    };
+
+    log(player.name + " bids " + quantity + " " + face + "'s.");
+
+    updateDisplay();
+    setMessage(player.name + " raises the bid!");
+
+    nextPlayer();
+}
+
+function resolveChallenge(challenger) {
+    if (!bid || roundOver) return;
+
+    roundOver = true;
+
+    const total = players.reduce((sum, p) => {
+        return sum + p.roll.filter(d =>
+            d === bid.face || d === 1
+        ).length;
+    }, 0);
+
+    const successful = total >= bid.quantity;
+
+    const bidder = bid.player;
+
+    let loser;
+
+    if (successful) {
+        loser = challenger;
+    } else {
+        loser = bidder;
+    }
+
+    const loserName = players[loser].name;
+
+    log("LIAR! The bid was " + bid.quantity + " " +
+        bid.face + "'s. Actual count: " + total + ".");
+
+    if (successful) {
+        setMessage(
+            players[challenger].name +
+            " was WRONG! The bid was true. " +
+            loserName + " loses a die!"
+        );
+    } else {
+        setMessage(
+            "The bid was FALSE! " +
+            loserName + " loses a die!"
+        );
+    }
+
+    players.forEach(p => {
+        if (!p.human) {
+            // Reveal dice after the challenge
+        }
+    });
+
+    players[loser].dice--;
+
+    updateReveal();
+
+    if (players[loser].dice === 0) {
+        log(loserName + " has been eliminated!");
+    }
+
+    checkWinner();
+}
+
+function updateReveal() {
+    const container = document.getElementById("players");
+    container.innerHTML = "";
+
+    players.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.className = "player";
+
+        div.innerHTML = `
+            <h3>${p.name}</h3>
+            <div class="dice">
+                ${p.roll.map(d => symbols[d]).join(" ")}
+            </div>
+            <div class="count">
+                ${p.dice} dice remaining
+            </div>
+        `;
+
+        container.appendChild(div);
+    });
+
+    document.getElementById("yourDice").innerText =
+        players[0].roll.map(d => symbols[d]).join(" ");
+
+    document.getElementById("diceCount").innerText =
+        "You have " + players[0].dice + " dice remaining.";
+}
+
+function checkWinner() {
+    const alive = players.filter(p => p.dice > 0);
+
+    if (alive.length === 1) {
+        gameOver = true;
+
+        setMessage(
+            "☠ " + alive[0].name +
+            " IS THE LAST PIRATE STANDING! ☠"
+        );
+
+        log(alive[0].name + " wins the game!");
+
+        document.getElementById("bidControls").classList.add("hidden");
+        document.getElementById("nextRound").classList.add("hidden");
+
+        return;
+    }
+
+    document.getElementById("bidControls").classList.add("hidden");
+    document.getElementById("nextRound").classList.remove("hidden");
+
+    setMessage("Round over! Review the dice and prepare for another round.");
+}
+
+function setMessage(message) {
+    document.getElementById("message").innerText = message;
+}
+
+function log(message) {
+    const history = document.getElementById("history");
+    const item = document.createElement("div");
+
+    item.className = "history-item";
+    item.textContent = message;
+
+    history.prepend(item);
+}
+
+restartGame();
+</script>
+
+</body>
+</html>
