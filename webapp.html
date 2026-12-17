@@ -168,6 +168,42 @@ button:disabled {
     display: none;
 }
 
+.rules {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 25px;
+    background: #302016;
+    border: 2px solid #a77b38;
+    border-radius: 10px;
+    text-align: left;
+    line-height: 1.6;
+}
+
+.rules h2 {
+    color: #d6a64d;
+    text-align: center;
+    margin-top: 0;
+}
+
+.rules h3 {
+    color: #e4b85e;
+    margin-bottom: 5px;
+}
+
+.rules ul {
+    padding-left: 25px;
+}
+
+.rules li {
+    margin-bottom: 8px;
+}
+
+.rules-intro {
+    text-align: center;
+    color: #c9b28c;
+    font-style: italic;
+}
+
 @media(max-width: 600px) {
     .players {
         grid-template-columns: 1fr;
@@ -191,6 +227,56 @@ button:disabled {
     <a href="fromscratch.html">Classic vs. Modern Fantasy</a>
     <a href="webapp.html">Liar's Dice Game</a>
 </nav>
+
+<!-- Rules Section -->
+<div class="rules">
+    <h2>☠ HOW TO PLAY ☠</h2>
+
+    <p class="rules-intro">
+        Outsmart your fellow pirates, bluff your way to victory,
+        and be the last pirate standing!
+    </p>
+
+    <h3>1. The Objective</h3>
+    <ul>
+        <li>Four pirates compete: You, Blackbeard, Davy Jones, and Jack Sparrow.</li>
+        <li>Each player begins with five dice.</li>
+        <li>Your goal is to eliminate the other pirates by catching their bluffs or successfully bluffing yourself.</li>
+        <li>The last pirate with dice remaining wins!</li>
+    </ul>
+
+    <h3>2. Rolling the Dice</h3>
+    <ul>
+        <li>At the beginning of each round, all remaining players roll their dice.</li>
+        <li>You can see your own dice, but your opponents' dice remain hidden.</li>
+        <li>All dice are six-sided, numbered one through six.</li>
+        <li>Ones are wild and count as any other number when a bid is challenged.</li>
+    </ul>
+
+    <h3>3. Making a Bid</h3>
+    <ul>
+        <li>On your turn, select the number of dice and the face value you believe are showing across everyone's dice.</li>
+        <li>Your bid represents the minimum number of dice showing that particular value.</li>
+        <li>Each new bid must be higher than the previous bid. You can increase the number of dice or keep the same quantity and raise the face value.</li>
+        <li>Remember: You can bluff! Your bid does not have to be true.</li>
+    </ul>
+
+    <h3>4. Calling "Liar!"</h3>
+    <ul>
+        <li>Instead of raising the bid, you can challenge the previous pirate by clicking "Call Liar!"</li>
+        <li>All dice are revealed and the game counts the matching dice, including wild ones.</li>
+        <li>If the bid is correct, the challenger loses one die.</li>
+        <li>If the bid is incorrect, the player who made the bid loses one die.</li>
+    </ul>
+
+    <h3>5. Winning the Game</h3>
+    <ul>
+        <li>After a challenge, a new round begins with the remaining dice.</li>
+        <li>A pirate who loses all their dice is eliminated.</li>
+        <li>The game continues until only one pirate remains.</li>
+        <li>Be clever, trust your instincts, and watch out for the other pirates!</li>
+    </ul>
+</div>
 
 <div class="game">
 
@@ -239,7 +325,7 @@ button:disabled {
 </div>
 
 <script>
-const names = ["You", "Blackbeard", "Captain Vane", "Jack Sparrow"];
+const names = ["You", "Blackbeard", "Davy Jones", "Jack Sparrow"];
 
 const symbols = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
